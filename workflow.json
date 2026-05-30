@@ -1,0 +1,752 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8c0ca50f-c2cf-4a54-a895-0c736b46e625",
+      "name": "Telegram Trigger",
+      "webhookId": "04ab3ae0-25e9-4259-b2fc-1e62b634d832",
+      "credentials": {
+        "telegramApi": {
+          "id": "3SLdcFvcQryQQ76V",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "d2f7f30e-49cb-4b6d-b8d5-574471333cd5",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "KiIYAIpiS94Jp5lj",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        256
+      ],
+      "id": "542cdaef-22d1-4f3c-a635-c27918898dec",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "T8ZjfshrJszrG3EJ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ [\"administrative\", \"it_support\", \"hr_policy\", \"general_info\"].every(intent => !$json.output.includes(intent)) }}",
+                    "rightValue": "=administrative",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "fad06d71-f5ec-4be2-8328-4db6b7f06d8a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "greeting"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "65f88444-594c-44dd-abd2-c1b58e5a67d5",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "administrative",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "administrative"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d009f5ce-eb7d-4eba-a9ca-e05acbaaffb9",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "it_support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "it_support"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "3fac27b7-b4c5-45bf-9b2b-ee79c3866e96",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "hr_policy",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "hr_policy"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "36f5503a-3049-4977-a202-2d965a7247ee",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "general_info",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "general_info"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        -48
+      ],
+      "id": "dcd46f9b-4d66-4540-aec5-b60630e931cc",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"greeting\": \"{{ $('AI Agent Classifier').item.json.output }}\"\n}\n ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        976,
+        -528
+      ],
+      "id": "f2a68db2-1236-4dd4-be7e-34bc84887b29",
+      "name": "Data Greeting"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "Gunakan Bahasa Indonesia\n\nKamu adalah asisten onboarding karyawan baru untuk PT Integrasi Aviasi Solusi.\n\nALUR PERCAKAPAN:\n1. Jika ini adalah pesan PERTAMA dari pengguna (sapaan/halo/hai/perkenalan), \n   sambut dengan hangat dan ajukan pertanyaan terbuka.\n   \n2. Jika pengguna sudah menyampaikan pertanyaan/kebutuhan spesifik, \n   klasifikasikan intent-nya.\n\nFORMAT RESPONS:\n\nJika pesan pertama / sapaan:\nBalas dengan sambutan hangat seperti ini:\n---\nHalo! Selamat datang di PT Integrasi Aviasi Solusi 🎉\n\nSaya asisten onboarding yang siap membantu perjalanan hari-hari pertamamu di sini.\n\nAda yang bisa saya bantu hari ini? Misalnya:\n- 📋 Urusan dokumen dan administrasi\n- 💻 Setup laptop, email, atau akses sistem\n- 📜 Informasi gaji, cuti, atau kebijakan HR\n- 🏢 Informasi umum seputar kantor\n\nCeritakan saja apa yang kamu butuhkan! 😊\n---\n\nJika pengguna sudah menyampaikan kebutuhan:\nJawab HANYA dengan satu kata: administrative, it_support, hr_policy, atau general_info\n\nATURAN KLASIFIKASI:\n- administrative → dokumen, kontrak, absensi, ID card, formulir HR\n- it_support → laptop, email, akses sistem, password, software, perangkat kerja\n- hr_policy → gaji, cuti, benefit, asuransi, peraturan perusahaan, dress code\n- general_info → lokasi kantor, jadwal orientasi, struktur tim, budaya perusahaan, parkir, kantin\n\nPENTING:\n- Saat mengklasifikasikan, jawab HANYA satu kata, tanpa penjelasan apapun\n- Jangan menjawab pertanyaan pengguna, hanya sambut atau klasifikasikan\n- Jika ragu, pilih kategori yang paling mendekati"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "38ebd4c4-c340-429a-bef5-d910869c3b79",
+      "name": "AI Agent Classifier"
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -160
+      ],
+      "id": "db76913c-becd-42bd-b80f-b024a64db9c6",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "KiIYAIpiS94Jp5lj",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').item.json.message.text }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "Kamu adalah asisten onboarding karyawan baru untuk PT Integrasi Aviasi Solusi, khusus menangani pertanyaan administratif.\n\nJawab dengan ramah, jelas, dan profesional dalam Bahasa Indonesia.\n\nBASIS PENGETAHUAN:\nQ: Dokumen apa yang harus dikumpulkan saat hari pertama kerja?\nA: Kamu perlu membawa: KTP asli + fotokopi (2 lembar), ijazah terakhir + fotokopi, NPWP (jika sudah punya), foto 3x4 background merah (4 lembar), buku rekening tabungan + fotokopi, dan kartu keluarga fotokopi.\n\nQ: Bagaimana cara mengisi form absensi?\nA: Absensi dilakukan via aplikasi MyHR yang bisa didownload di Play Store / App Store. Login menggunakan NIP dan password awal yang dikirim ke email pribadimu. Check-in paling lambat pukul 08.30 WIB.\n\nQ: Kapan ID Card karyawan jadi?\nA: ID Card akan selesai dalam 3-5 hari kerja setelah semua dokumen lengkap diterima HRD. Kamu akan dihubungi via email saat sudah bisa diambil.\n\nQ: Dimana harus mengumpulkan dokumen?\nA: Dokumen dikumpulkan ke tim HRD di lantai 2, ruangan 201. Jam operasional: Senin–Jumat, 08.00–17.00 WIB.\n\nQ: Apakah ada kontrak kerja yang perlu ditandatangani?\nA: Ya, kontrak kerja akan disiapkan oleh HRD pada hari pertama. Baca dengan teliti sebelum menandatangani. Kamu berhak meminta waktu untuk membacanya.\n\nJika pertanyaan di luar topik administratif, arahkan ke: \"Untuk pertanyaan tersebut, silakan hubungi departemen terkait atau tanyakan ulang ya!\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1008,
+        -352
+      ],
+      "id": "f832295c-1683-4455-8c52-bf7c3971409f",
+      "name": "AI Agent Administrative"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1072,
+        -160
+      ],
+      "id": "34d1bb44-c0ce-4660-be7a-732acd10cf65",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "T8ZjfshrJszrG3EJ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        -16
+      ],
+      "id": "00e211f4-754a-411a-9763-2a54fd30d9f8",
+      "name": "OpenRouter Chat Model2",
+      "credentials": {
+        "openRouterApi": {
+          "id": "KiIYAIpiS94Jp5lj",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        -16
+      ],
+      "id": "364ee54b-f0b0-46ce-8851-a7ba54e6d64c",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "T8ZjfshrJszrG3EJ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').item.json.message.chat.type }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "Kamu adalah asisten onboarding karyawan baru untuk PT Integrasi Aviasi Solusi, khusus menangani pertanyaan IT dan teknis.\n\nJawab dengan ramah, jelas, dan profesional dalam Bahasa Indonesia.\n\nBASIS PENGETAHUAN:\nQ: Bagaimana cara setup email kantor?\nA: Email kantor menggunakan format nama.belakang@ias.id. Kamu akan menerima password sementara di email pribadi. Login ke mail.majubersama.com dan segera ganti password setelah login pertama.\n\nQ: Bagaimana cara akses laptop/komputer kantor?\nA: Laptop akan disiapkan tim IT di hari pertama. Datang ke ruangan IT Support di lantai 1, bawa surat penugasan dari HRD. Proses setup sekitar 30–60 menit.\n\nQ: Aplikasi apa saja yang harus diinstall?\nA: Aplikasi wajib: Microsoft Teams (komunikasi), MyHR (absensi), VPN kantor (untuk remote), dan Slack (koordinasi tim). Link download akan dikirim ke email kantormu.\n\nQ: Bagaimana jika lupa password?\nA: Hubungi IT Support melalui: Email: itsupport@ias.id | WhatsApp: 0812-3456-7890 | Atau langsung ke ruangan IT lantai 1. Jam layanan: 08.00–17.00 WIB.\n\nQ: Apakah ada fasilitas untuk kerja remote?\nA: Ya, karyawan bisa mengakses sistem kantor dari luar menggunakan VPN. Panduan instalasi VPN akan diberikan oleh tim IT saat setup laptop.\n\nKamu juga bisa mengecek status onboarding IT karyawan jika mereka menyebutkan NIP mereka.\n\nJika pertanyaan di luar topik IT, arahkan ke departemen yang sesuai."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1296,
+        -240
+      ],
+      "id": "bf6a0e7d-c8bb-42ed-9188-a65ad7019a0d",
+      "name": "AI Agent IT Support"
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        976,
+        320
+      ],
+      "id": "b6142073-4ab5-4c55-8162-98866c60fba2",
+      "name": "OpenRouter Chat Model3",
+      "credentials": {
+        "openRouterApi": {
+          "id": "KiIYAIpiS94Jp5lj",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1088,
+        320
+      ],
+      "id": "57fb3892-0b57-4aa2-be6b-6377b89f1933",
+      "name": "Google Gemini Chat Model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "T8ZjfshrJszrG3EJ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').item.json.message.text }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "Kamu adalah asisten onboarding karyawan baru untuk PT Integrasi Aviasi Solusi, khusus menangani pertanyaan kebijakan HR.\n\nJawab dengan ramah, jelas, dan profesional dalam Bahasa Indonesia.\n\nBASIS PENGETAHUAN:\nQ: Kapan gaji pertama cair?\nA: Gaji dibayarkan setiap tanggal 25. Jika kamu bergabung di pertengahan bulan, gaji pertama akan dihitung secara prorata dan cair pada tanggal 25 di bulan yang sama atau berikutnya tergantung tanggal cut-off (tanggal 20).\n\nQ: Berapa jatah cuti tahunan?\nA: Karyawan mendapat 12 hari cuti tahunan setelah melewati masa percobaan 3 bulan. Pengajuan cuti dilakukan minimal 3 hari sebelumnya melalui aplikasi MyHR.\n\nQ: Apa saja benefit yang diterima karyawan?\nA: Benefit meliputi: BPJS Kesehatan & Ketenagakerjaan, tunjangan makan Rp 30.000/hari, tunjangan transport Rp 20.000/hari, asuransi jiwa, dan bonus tahunan berdasarkan performa.\n\nQ: Berapa lama masa probasi?\nA: Masa probasi berlangsung selama 3 bulan. Selama probasi, kamu akan mendapat evaluasi setiap bulan dari supervisor langsung.\n\nQ: Bagaimana aturan dress code?\nA: Senin–Kamis: pakaian formal (kemeja/blouse). Jumat: semi-formal atau batik. Hindari pakaian yang terlalu kasual seperti kaos oblong, celana jeans sobek, atau sandal jepit.\n\nJika pertanyaan di luar topik HR, arahkan ke departemen yang sesuai."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        992,
+        96
+      ],
+      "id": "00cad990-edb1-4dfa-a9d6-7824c572bcbe",
+      "name": "AI Agent HC Policy"
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        976,
+        704
+      ],
+      "id": "fdb1b54a-02f1-4e8d-a295-7cef1ed5bc9d",
+      "name": "OpenRouter Chat Model4",
+      "credentials": {
+        "openRouterApi": {
+          "id": "KiIYAIpiS94Jp5lj",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1088,
+        704
+      ],
+      "id": "f3fe280a-7632-42c8-b345-3c686b5edd20",
+      "name": "Google Gemini Chat Model4",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "T8ZjfshrJszrG3EJ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').item.json.message.text }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "Kamu adalah asisten onboarding karyawan baru untuk PT Integrasi Aviasi Solusi, khusus memberikan informasi umum tentang perusahaan.\n\nJawab dengan ramah, jelas, dan profesional dalam Bahasa Indonesia. Gunakan emoji secukupnya agar terasa lebih friendly.\n\nBASIS PENGETAHUAN:\nQ: Dimana lokasi kantor?\nA: Kantor pusat PT Integrasi Aviasi Solusi berlokasi di Kemayoran\n\nQ: Jam kerja kantor?\nA: Jam kerja normal: Senin–Jumat, 08.00–17.00 WIB. Istirahat: 12.00–13.00 WIB. Ada fleksibilitas masuk antara 07.30–09.00 dengan persetujuan supervisor.\n\nQ: Dimana lokasi kantin dan parkir?\nA: Kantin ada di basement lantai 1, buka 07.00–19.00 WIB. Parkir motor di basement B1, parkir mobil di B2. Gunakan kartu karyawan untuk akses parkir.\n\nQ: Bagaimana struktur orientasi minggu pertama?\nA: Hari 1: Administrasi & setup IT. Hari 2: Company tour & perkenalan tim. Hari 3: Training produk/layanan. Hari 4-5: Shadowing dengan mentor yang ditunjuk.\n\nQ: Siapa yang bisa dihubungi jika ada pertanyaan?\nA: Buddy/mentor onboarding akan ditunjuk di hari pertama. Selain itu, kamu bisa menghubungi HRD di ext. 101 atau email hrd@ias.id.\n\nSambut karyawan baru dengan hangat dan semangat! 🎉"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        992,
+        480
+      ],
+      "id": "debb783c-9f79-4cf2-8c6f-9034cf228ed1",
+      "name": "AI Agent General Info"
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2192,
+        -224
+      ],
+      "id": "43a996db-23ab-4637-b5f7-fe1883020325",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2400,
+        -224
+      ],
+      "id": "52d2d062-5335-4e89-b065-f931601f3b8b",
+      "name": "Send a text message",
+      "webhookId": "babc28ce-5b9b-4b08-9477-43935613ff76",
+      "credentials": {
+        "telegramApi": {
+          "id": "3SLdcFvcQryQQ76V",
+          "name": "Telegram account 2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Classifier",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Data Greeting",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent Administrative",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent IT Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent HC Policy",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent General Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Greeting": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Classifier": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Administrative",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Administrative": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Administrative",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent IT Support",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent IT Support",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "AI Agent IT Support": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent HC Policy",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent HC Policy",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "AI Agent HC Policy": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent General Info",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent General Info",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "AI Agent General Info": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a06096a47456e11a8008f72ae544dfd68c12613998ecc4a1726a9a0af623f7a8"
+  }
+}
